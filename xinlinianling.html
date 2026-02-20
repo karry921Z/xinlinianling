@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>心理年龄探测仪 · 你的灵魂几岁？</title>
+  <style>
+    :root {
+      --primary: #b28b7d;
+      --primary-light: #d8b2a8;
+      --primary-dark: #9f7a6b;
+      --text-dark: #5f4d45;
+      --text-light: #9f7a6b;
+      --bg-light: #f4f0ea;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', sans-serif;
+      background: var(--bg-light);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    body::before {
+      content: ''; position: fixed; top: -50%; left: -20%; width: 800px; height: 800px;
+      background: radial-gradient(circle at 30% 40%, rgba(178, 139, 125, 0.15) 0%, transparent 50%);
+      border-radius: 50%; z-index: 0; pointer-events: none;
+    }
+
+    body::after {
+      content: ''; position: fixed; bottom: -30%; right: -10%; width: 600px; height: 600px;
+      background: radial-gradient(circle at 70% 60%, rgba(178, 139, 125, 0.12) 0%, transparent 50%);
+      border-radius: 50%; z-index: 0; pointer-events: none;
+    }
+
+    .floating-dots { position: fixed; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 1; }
+    .dot { position: absolute; border-radius: 50%; }
+    .dot-1 { top: 20%; left: 15%; width: 6px; height: 6px; background: rgba(178, 139, 125, 0.15); }
+    .dot-2 { top: 45%; right: 12%; width: 10px; height: 10px; background: rgba(178, 139, 125, 0.2); }
+    .dot-3 { bottom: 25%; left: 25%; width: 8px; height: 8px; background: rgba(178, 139, 125, 0.15); }
+    .dot-4 { bottom: 40%; right: 30%; width: 12px; height: 12px; background: rgba(178, 139, 125, 0.1); }
+
+    .app-container { position: relative; z-index: 10; width: 100%; max-width: 800px; margin: 0 auto; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 48px;
+      padding: 48px 40px;
+      box-shadow: 0 30px 50px -20px rgba(139, 115, 105, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .greeting { font-size: 14px; letter-spacing: 2px; color: #d8b2a8; margin-bottom: 12px; text-transform: uppercase; }
+    .main-title { font-size: 42px; font-weight: 400; color: #b28b7d; line-height: 1.2; margin-bottom: 20px; }
+    .main-title span { font-weight: 300; font-size: 32px; color: #d8b2a8; }
+
+    .quote-card {
+      background: rgba(178, 139, 125, 0.1); border-radius: 100px; padding: 24px 30px;
+      margin: 30px 0; border: 1px solid rgba(178, 139, 125, 0.3); position: relative;
+    }
+    .quote-card::before { content: '"'; position: absolute; top: -10px; left: 20px; font-size: 60px; color: rgba(178, 139, 125, 0.3); font-family: serif; }
+    .quote-card::after { content: '"'; position: absolute; bottom: -30px; right: 20px; font-size: 60px; color: rgba(178, 139, 125, 0.3); font-family: serif; }
+    .quote-text { font-size: 18px; color: #9f7a6b; line-height: 1.8; font-style: italic; text-align: center; }
+
+    .tips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 40px 0 30px; }
+    .tip-card {
+      background: rgba(178, 139, 125, 0.1); backdrop-filter: blur(8px); border-radius: 24px;
+      padding: 20px 16px; border: 1px solid rgba(178, 139, 125, 0.3); transition: all 0.3s ease;
+    }
+    .tip-card:hover { background: rgba(178, 139, 125, 0.15); transform: translateY(-4px); }
+    .tip-icon { font-size: 28px; margin-bottom: 12px; }
+    .tip-title { color: #b28b7d; font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+    .tip-desc { color: #9f7a6b; font-size: 13px; line-height: 1.6; }
+
+    .mood-today {
+      background: rgba(178, 139, 125, 0.1); border-radius: 100px; padding: 16px 24px;
+      margin: 30px 0 20px; display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid rgba(178, 139, 125, 0.3);
+    }
+    .mood-label { color: #9f7a6b; font-size: 14px; }
+    .mood-message { color: #b28b7d; font-weight: 500; font-size: 15px; }
+
+    .elegant-input {
+      width: 100%; padding: 20px 28px; background: rgba(255, 255, 255, 0.6);
+      border: 1.5px solid rgba(178, 139, 125, 0.3); border-radius: 100px; font-size: 18px;
+      color: #5f4d45; outline: none; text-align: center; letter-spacing: 4px;
+    }
+    .elegant-input:focus { border-color: #b28b7d; }
+
+    /* 年龄输入框样式 */
+    .age-input-group {
+      display: flex;
+      gap: 12px;
+      margin: 20px 0;
+      align-items: center;
+    }
+    .age-input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+    .age-input-wrapper input {
+      width: 100%;
+      padding: 20px 28px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1.5px solid rgba(178, 139, 125, 0.3);
+      border-radius: 100px;
+      font-size: 18px;
+      color: #5f4d45;
+      outline: none;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .age-input-wrapper input:focus { border-color: #b28b7d; }
+    .age-input-wrapper .age-suffix {
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #d8b2a8;
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .age-label-text {
+      color: #9f7a6b;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .elegant-btn {
+      background: #b28b7d; color: white; border: none; padding: 20px 36px;
+      border-radius: 100px; font-size: 18px; cursor: pointer; width: 100%; margin: 20px 0;
+      box-shadow: 0 15px 30px -10px rgba(178, 139, 125, 0.4); transition: all 0.3s ease;
+    }
+    .elegant-btn:hover { background: #d8b2a8; transform: translateY(-3px); }
+
+    .random-quote {
+      margin-top: 30px; text-align: center; font-size: 13px; color: #d8b2a8;
+      font-style: italic; border-top: 1px solid rgba(178, 139, 125, 0.2); padding-top: 20px;
+    }
+
+    .test-header { text-align: center; margin-bottom: 30px; }
+    .test-header h1 { color: #b28b7d; font-size: 32px; font-weight: 400; margin-bottom: 8px; }
+    .test-header p { color: #d8b2a8; font-size: 15px; }
+
+    .progress-container { width: 100%; height: 4px; background: rgba(178, 139, 125, 0.2); border-radius: 4px; margin: 30px 0 20px; }
+    .progress-fill { height: 100%; background: #b28b7d; width: 0%; border-radius: 4px; transition: width 0.3s ease; }
+    .progress-text { text-align: right; color: #d8b2a8; font-size: 14px; margin-bottom: 30px; }
+
+    .question {
+      background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px);
+      border-radius: 32px; padding: 28px; margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .question strong {
+      color: #9f7a6b; font-size: 18px; font-weight: 450; display: block;
+      margin-bottom: 20px; padding-left: 8px; border-left: 3px solid #d8b2a8;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option {
+      padding: 16px 20px; background: rgba(255, 255, 255, 0.4);
+      border: 1.5px solid rgba(178, 139, 125, 0.2); border-radius: 100px;
+      cursor: pointer; transition: all 0.2s ease; color: #9f7a6b; font-size: 15px;
+    }
+    .option:hover { background: rgba(255, 255, 255, 0.7); border-color: rgba(178, 139, 125, 0.5); transform: translateX(6px); }
+    .option.selected { background: #b28b7d; border-color: #b28b7d; color: white; }
+
+    .main-btn {
+      background: #b28b7d; color: white; border: 2px solid #b28b7d; padding: 18px 36px;
+      border-radius: 100px; font-size: 17px; cursor: pointer; width: 100%;
+      margin: 40px 0 20px; transition: all 0.3s ease; display: block !important;
+    }
+    .main-btn:hover { background: #d8b2a8; border-color: #d8b2a8; transform: translateY(-2px); }
+
+    #result {
+      background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px);
+      border-radius: 48px; padding: 40px; margin-top: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .result-badge {
+      width: 120px; height: 120px; margin: 0 auto 24px; background: #b28b7d;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 48px; color: white; box-shadow: 0 15px 35px -10px rgba(139, 115, 105, 0.3);
+    }
+    .result-title { font-size: 32px; color: #b28b7d; margin-bottom: 30px; font-weight: bold; text-align: center; }
+    
+    .result-section {
+      background: rgba(255, 255, 255, 0.7); border-radius: 24px;
+      padding: 28px; margin: 24px 0; border-left: 4px solid #b28b7d;
+    }
+    .result-section h3 { color: #b28b7d; margin-bottom: 18px; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+    .result-section p { color: #9f7a6b; line-height: 1.9; font-size: 15.5px; }
+    .result-section ul { color: #9f7a6b; line-height: 2; margin-left: 20px; margin-top: 10px; font-size: 15px; }
+    
+    .result-quote {
+      font-style: italic; color: #9f7a6b; text-align: center; padding: 28px;
+      background: rgba(178, 139, 125, 0.08); border-radius: 24px; margin: 24px 0;
+      font-size: 16px; line-height: 1.9; border: 1px solid rgba(178, 139, 125, 0.15);
+    }
+    
+    .disclaimer {
+      margin-top: 30px; padding: 15px; text-align: center; color: #d8b2a8;
+      font-size: 12px; border-top: 1px solid rgba(178, 139, 125, 0.2);
+    }
+    .hidden { display: none; }
+
+    .age-comparison { display: flex; align-items: center; justify-content: center; gap: 40px; margin: 36px 0; flex-wrap: wrap; }
+    .age-circle {
+      width: 150px; height: 150px; border-radius: 50%; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; box-shadow: 0 15px 35px -10px rgba(139, 115, 105, 0.25);
+      position: relative; overflow: hidden;
+    }
+    .age-circle::before {
+      content: ''; position: absolute; top: 3px; left: 3px; right: 3px; bottom: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; z-index: 1;
+    }
+    .physical-age { background: linear-gradient(135deg, #d8b2a8, #b28b7d); color: white; }
+    .mental-age { background: linear-gradient(135deg, #b28b7d, #9f7a6b); color: white; }
+    .age-number { font-size: 52px; font-weight: 300; line-height: 1; position: relative; z-index: 2; letter-spacing: -2px; }
+    .age-label { font-size: 14px; margin-top: 12px; opacity: 0.95; letter-spacing: 1.5px; position: relative; z-index: 2; font-weight: 450; }
+    .age-arrow { font-size: 40px; color: #b28b7d; opacity: 0.7; }
+    .age-diff { font-size: 14px; color: #9f7a6b; text-align: center; margin-top: 16px; font-weight: 450; }
+
+    .era-badge {
+      display: inline-block; padding: 12px 28px; border-radius: 24px;
+      font-size: 15px; font-weight: 500; margin: 10px; letter-spacing: 0.5px;
+      backdrop-filter: blur(10px); border: 1px solid rgba(178, 139, 125, 0.25);
+    }
+    .era-teen { background: rgba(216, 178, 168, 0.25); color: #8a7a6d; }
+    .era-twenties { background: rgba(178, 139, 125, 0.25); color: #9f7a6b; }
+    .era-thirties { background: rgba(201, 184, 168, 0.25); color: #8a7a6d; }
+    .era-forties { background: rgba(168, 156, 148, 0.25); color: #7a6a5d; }
+    .era-fifties { background: rgba(139, 115, 105, 0.25); color: #6a5a4d; }
+
+    .dimension-card {
+      background: white; border-radius: 20px; padding: 24px;
+      margin: 16px 0; border: 2px solid rgba(178, 139, 125, 0.25);
+      box-shadow: 0 5px 20px rgba(178, 139, 125, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .dimension-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(178, 139, 125, 0.15); }
+    .dimension-header { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+    .dimension-icon {
+      width: 65px; height: 65px; background: linear-gradient(135deg, #b28b7d, #9f7a6b);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 32px; color: white; flex-shrink: 0; box-shadow: 0 6px 20px rgba(178, 139, 125, 0.3);
+    }
+    .dimension-info { flex: 1; }
+    .dimension-name { color: #b28b7d; margin-bottom: 4px; font-size: 19px; font-weight: bold; }
+    .dimension-age { color: #9f7a6b; font-size: 14px; }
+    .dimension-bar { height: 10px; background: rgba(178, 139, 125, 0.15); border-radius: 5px; margin: 14px 0; overflow: hidden; }
+    .dimension-fill { height: 100%; background: linear-gradient(90deg, #d8b2a8, #b28b7d); border-radius: 5px; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .dimension-detail { display: flex; justify-content: space-between; color: #9f7a6b; font-size: 13.5px; margin-top: 10px; }
+    .dimension-desc { color: #9f7a6b; font-size: 14px; line-height: 1.7; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(178, 139, 125, 0.2); }
+
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(178, 139, 125, 0.08), rgba(201, 184, 168, 0.08));
+      border-radius: 20px; padding: 26px; margin: 20px 0;
+      border-left: 4px solid #d8b2a8;
+    }
+    .highlight-box h4 { color: #b28b7d; margin-bottom: 14px; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .highlight-box p { color: #9f7a6b; font-size: 15px; line-height: 1.85; }
+    .highlight-box ul { color: #9f7a6b; font-size: 15px; line-height: 2; margin-left: 20px; margin-top: 10px; }
+
+    .trait-tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .trait-tag {
+      background: rgba(178, 139, 125, 0.12); padding: 8px 16px;
+      border-radius: 20px; font-size: 13.5px; color: #b28b7d;
+      border: 1px solid rgba(178, 139, 125, 0.2); font-weight: 450;
+    }
+
+    .advice-box {
+      background: rgba(178, 139, 125, 0.06);
+      border-radius: 20px; padding: 26px; margin: 20px 0;
+      border: 1px solid rgba(178, 139, 125, 0.15);
+    }
+    .advice-box h4 { color: #b28b7d; margin-bottom: 16px; font-size: 17px; font-weight: 600; }
+    .advice-box p { color: #9f7a6b; font-size: 15px; line-height: 1.9; margin-bottom: 12px; }
+
+    .match-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .match-card {
+      background: white; border-radius: 16px; padding: 20px;
+      border: 1.5px solid rgba(178, 139, 125, 0.2);
+      text-align: center;
+    }
+    .match-icon { font-size: 32px; margin-bottom: 10px; }
+    .match-title { color: #b28b7d; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .match-desc { color: #9f7a6b; font-size: 13px; line-height: 1.6; }
+
+    .report-header {
+      text-align: center; padding: 20px;
+      background: linear-gradient(135deg, rgba(178, 139, 125, 0.1), rgba(201, 184, 168, 0.1));
+      border-radius: 24px; margin-bottom: 24px;
+      border: 1px solid rgba(178, 139, 125, 0.15);
+    }
+    .report-title { color: #b28b7d; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .report-subtitle { color: #9f7a6b; font-size: 14px; }
+
+/* 📱 手机端紧凑布局优化 - 仅影响小屏幕 */
+@media (max-width: 768px) {
+  .glass-card {
+    padding: 32px 24px !important;
+    border-radius: 32px !important;
+  }
+
+  .main-title {
+    font-size: 32px !important;
+    line-height: 1.25 !important;
+  }
+  .main-title span {
+    font-size: 26px !important;
+  }
+
+  .quote-card {
+    padding: 18px 20px !important;
+    border-radius: 80px !important;
+    margin: 20px 0 !important;
+  }
+  .quote-text {
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+  }
+
+  .tips-grid {
+    gap: 12px !important;
+    margin: 24px 0 20px !important;
+  }
+  .tip-card {
+    padding: 16px 14px !important;
+    border-radius: 20px !important;
+  }
+  .tip-title { font-size: 15px !important; }
+  .tip-desc { font-size: 12px !important; }
+
+  .mood-today {
+    padding: 14px 20px !important;
+    margin: 20px 0 16px !important;
+    border-radius: 80px !important;
+  }
+  .mood-label, .mood-message { font-size: 13px !important; }
+
+  .elegant-input {
+    padding: 16px 24px !important;
+    font-size: 16px !important;
+    border-radius: 80px !important;
+  }
+
+  .age-input-group {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .age-input-wrapper input {
+    padding: 16px 24px !important;
+    font-size: 16px !important;
+    border-radius: 80px !important;
+  }
+
+  .elegant-btn, .main-btn {
+    padding: 16px 28px !important;
+    font-size: 16px !important;
+    border-radius: 80px !important;
+    margin: 16px 0 !important;
+  }
+
+  #testContent .glass-card {
+    padding: 24px !important;
+  }
+  .test-header h1 { font-size: 26px !important; }
+  .test-header p { font-size: 14px !important; }
+  .question {
+    padding: 20px !important;
+    border-radius: 24px !important;
+    margin-bottom: 16px !important;
+  }
+  .question strong {
+    font-size: 16px !important;
+    margin-bottom: 16px !important;
+    padding-left: 6px !important;
+  }
+  .option {
+    padding: 14px 18px !important;
+    font-size: 14px !important;
+    border-radius: 80px !important;
+  }
+
+  #result {
+    padding: 28px !important;
+    border-radius: 32px !important;
+    margin-top: 16px !important;
+  }
+
+  .result-badge {
+    width: 100px !important;
+    height: 100px !important;
+    margin: 0 auto 20px !important;
+    font-size: 40px !important;
+  }
+
+  .result-title {
+    font-size: 26px !important;
+    margin-bottom: 24px !important;
+  }
+
+  .result-section {
+    padding: 22px !important;
+    margin: 18px 0 !important;
+    border-radius: 20px !important;
+  }
+  .result-section h3 {
+    font-size: 20px !important;
+    margin-bottom: 14px !important;
+  }
+  .result-section p,
+  .result-section ul {
+    font-size: 14px !important;
+    line-height: 1.8 !important;
+  }
+
+  .highlight-box, .advice-box {
+    padding: 22px !important;
+    margin: 16px 0 !important;
+    border-radius: 18px !important;
+  }
+  .highlight-box h4, .advice-box h4 {
+    font-size: 16px !important;
+    margin-bottom: 12px !important;
+  }
+  .highlight-box p, .advice-box p {
+    font-size: 14px !important;
+    line-height: 1.8 !important;
+  }
+
+  .trait-tags { gap: 8px !important; margin: 12px 0 !important; }
+  .trait-tag {
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+    border-radius: 18px !important;
+  }
+
+  .dimension-card {
+    padding: 20px !important;
+    margin: 12px 0 !important;
+    border-radius: 18px !important;
+  }
+  .dimension-header { gap: 14px !important; margin-bottom: 14px !important; }
+  .dimension-icon {
+    width: 55px !important;
+    height: 55px !important;
+    font-size: 28px !important;
+  }
+  .dimension-name { font-size: 17px !important; }
+  .dimension-age { font-size: 13px !important; }
+  .dimension-bar { height: 8px !important; margin: 12px 0 !important; }
+  .dimension-detail { font-size: 13px !important; margin-top: 8px !important; }
+  .dimension-desc {
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+
+  .age-comparison {
+    gap: 24px !important;
+    margin: 28px 0 !important;
+  }
+  .age-circle {
+    width: 120px !important;
+    height: 120px !important;
+  }
+  .age-number {
+    font-size: 42px !important;
+    letter-spacing: -1px !important;
+  }
+  .age-label { font-size: 13px !important; margin-top: 10px !important; }
+  .age-arrow { font-size: 32px !important; }
+  .age-diff {
+    font-size: 13px !important;
+    margin-top: 12px !important;
+  }
+
+  .era-badge {
+    padding: 10px 24px !important;
+    font-size: 14px !important;
+    margin: 8px !important;
+    border-radius: 20px !important;
+  }
+
+  .match-grid {
+    gap: 12px !important;
+    margin: 16px 0 !important;
+  }
+  .match-card {
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+  .match-title { font-size: 14px !important; }
+  .match-desc { font-size: 12px !important; }
+
+  .report-header {
+    padding: 16px !important;
+    margin-bottom: 20px !important;
+    border-radius: 20px !important;
+  }
+  .report-title { font-size: 18px !important; }
+  .report-subtitle { font-size: 13px !important; }
+
+  .result-quote {
+    padding: 22px !important;
+    margin: 20px 0 !important;
+    font-size: 15px !important;
+    line-height: 1.8 !important;
+    border-radius: 20px !important;
+  }
+
+  .disclaimer {
+    margin-top: 24px !important;
+    padding: 12px !important;
+    font-size: 11px !important;
+  }
+}
+  </style>
+</head>
+<body oncontextmenu="return false">
+
+<div class="floating-dots">
+  <div class="dot dot-1"></div>
+  <div class="dot dot-2"></div>
+  <div class="dot dot-3"></div>
+  <div class="dot dot-4"></div>
+</div>
+
+<div class="app-container">
+  <div id="lockScreen" class="glass-card">
+    <div class="greeting">🧠 今日 · 内在探索</div>
+    <h1 class="main-title">你的心理<span>年龄几岁？</span></h1>
+
+    <div class="quote-card">
+      <div class="quote-text">岁月在皮肤上留下皱纹<br>放弃热情却在灵魂上刻下痕迹</div>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">📅</div>
+        <div class="tip-title">年龄的解构</div>
+        <div class="tip-desc">心理年龄是阅历、心态和智慧的集合，往往与数字年龄存在微妙差异。</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🎭</div>
+        <div class="tip-title">四维心智</div>
+        <div class="tip-desc">从情绪、社交、认知、责任四个维度，深入剖析你的内在成熟度。</div>
+      </div>
+    </div>
+
+    <div class="mood-today">
+      <span class="mood-label">今日探索寄语</span>
+      <span class="mood-message" id="dailyMessage">真正的年轻，是永不停歇的好奇心</span>
+    </div>
+
+    <!-- 年龄输入区域 -->
+    <div style="margin: 30px 0 20px;">
+      <div class="age-label-text">请输入您的实际年龄</div>
+      <div class="age-input-group">
+        <div class="age-input-wrapper">
+          <input type="number" id="ageInput" placeholder="18" min="12" max="80" autocomplete="off" />
+          <span class="age-suffix">岁</span>
+        </div>
+      </div>
+      <div id="ageError" style="color: #c46f6f; text-align: center; margin-top: 8px; font-size: 13px;"></div>
+    </div>
+
+    <div style="margin: 20px 0;">
+      <input type="text" id="codeInput" class="elegant-input" placeholder="请输入您的专属兑换码" maxlength="20" autocomplete="off" />
+    </div>
+
+    <button onclick="verifyCode()" class="elegant-btn">开始探测心理年龄</button>
+    <div id="errorMessage" style="color: #c46f6f; text-align: center; margin-top: 10px;"></div>
+
+    <div class="random-quote" id="randomQuote">"有人 20 岁就已苍老，有人 80 岁依然年轻"</div>
+  </div>
+
+  <div id="testContent" class="hidden">
+    <div class="glass-card" style="padding: 32px;">
+      <div class="test-header">
+        <h1>心理年龄探测仪</h1>
+        <p>30 道题 · 四维心智模型分析</p>
+      </div>
+
+      <div class="progress-container">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="progressText" class="progress-text">0/30 已完成</div>
+
+      <div id="questions"></div>
+
+      <button id="submitBtn" class="main-btn" onclick="analyzeResults()">✨ 查看深度解析报告</button>
+
+      <div id="result"></div>
+
+      <div class="disclaimer">⚡ 本测试基于发展心理学模型，结果仅供自我探索参考</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
+
+<script>
+// ========== 防查看源码 ==========
+document.addEventListener('keydown', function(e) {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return true;
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && (e.key === 'u' || e.key === 's'))) {
+    e.preventDefault(); return false;
+  }
+});
+document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+setInterval(function() {
+  if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+    document.body.innerHTML = '<div style="text-align:center; margin-top:50px; color:#b28b7d;"><h1>🔒 检测到开发者工具</h1><p>请关闭后刷新页面继续使用</p></div>';
+  }
+}, 1000);
+
+// ========== 每日寄语 ==========
+const dailyMessages = ["真正的年轻，是永不停歇的好奇心", "年龄是时间的赠礼，心态是自己的选择", "成熟不是心变老，是泪在打转还能微笑", "有些人二十岁就老了，有些人八十岁依然年轻"];
+const randomQuotes = ["有人 20 岁就已苍老，有人 80 岁依然年轻", "心理年龄是阅历赐予的灵魂印记", "成熟意味着责任，年轻意味着可能", "真正的智慧与年龄无关，与经历有关"];
+document.getElementById('dailyMessage').textContent = dailyMessages[Math.floor(Math.random() * dailyMessages.length)];
+document.getElementById('randomQuote').textContent = randomQuotes[Math.floor(Math.random() * randomQuotes.length)];
+
+// ========== 兑换码验证 ==========
+const SECRET_KEY = "karry_2026_success_money_888!";
+
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}${month}${day}`;
+}
+
+function getTodayCode() {
+  const today = getTodayDate();
+  const raw = `SCL90-${today}-${SECRET_KEY}`;
+  return CryptoJS.MD5(raw).toString().substring(0, 4).toUpperCase();
+}
+
+function extractLast4(userInput) {
+  userInput = userInput.trim().toUpperCase();
+  
+  if (/^[A-Z]+-\d{8}-[A-Z0-9]{4}$/.test(userInput)) {
+    return userInput.substring(15);
+  }
+  
+  if (/^[A-Z0-9]{4}$/.test(userInput)) {
+    return userInput;
+  }
+  
+  return null;
+}
+
+function validateLast4(last4) {
+  if (!last4 || last4.length !== 4 || !/^[A-Z0-9]{4}$/.test(last4)) {
+    return { valid: false, msg: "格式错误：请输入 4 位兑换码" };
+  }
+
+  const todayCode = getTodayCode();
+
+  if (todayCode !== last4) {
+    return { valid: false, msg: "兑换码无效或已过期" };
+  }
+
+  const today = new Date();
+  const expireDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+
+  return { valid: true, expireTime: expireDate.getTime() };
+}
+
+// ========== 年龄验证 ==========
+function validateAge() {
+  const ageInput = document.getElementById('ageInput');
+  const ageError = document.getElementById('ageError');
+  const age = parseInt(ageInput.value);
+  
+  if (!ageInput.value.trim()) {
+    ageError.textContent = '❌ 请输入您的实际年龄';
+    return null;
+  }
+  
+  if (isNaN(age) || age < 12 || age > 80) {
+    ageError.textContent = '❌ 请输入有效年龄（12-80 岁）';
+    return null;
+  }
+  
+  ageError.textContent = '';
+  return age;
+}
+
+async function verifyCode() {
+  // 先验证年龄
+  const userAge = validateAge();
+  if (userAge === null) {
+    return;
+  }
+  
+  const inputRaw = document.getElementById('codeInput').value;
+  const errorDiv = document.getElementById('errorMessage');
+
+  if (!inputRaw.trim()) {
+    errorDiv.textContent = '❌ 请输入兑换码';
+    return;
+  }
+
+  const last4 = extractLast4(inputRaw);
+  if (!last4) {
+    errorDiv.textContent = '❌ 格式错误：请输入 4 位兑换码或完整码';
+    errorDiv.style.color = '#d32f2f';
+    return;
+  }
+
+  const savedCode = localStorage.getItem('mental_age_used_code');
+  const savedValidUntil = localStorage.getItem('mental_age_valid_until');
+  const savedAge = localStorage.getItem('mental_age_user_age');
+
+  if (savedCode === last4 && savedValidUntil) {
+    if (Date.now() < Number(savedValidUntil)) {
+      // 使用保存的年龄
+      localStorage.setItem('mental_age_user_age', savedAge || userAge.toString());
+      enterTest();
+      return;
+    } else {
+      errorDiv.textContent = '❌ 兑换码已过期';
+      errorDiv.style.color = '#d32f2f';
+      return;
+    }
+  }
+
+  const result = validateLast4(last4);
+  if (!result.valid) {
+    errorDiv.textContent = `❌ ${result.msg}`;
+    errorDiv.style.color = '#d32f2f';
+    return;
+  }
+
+  localStorage.setItem('mental_age_used_code', last4);
+  localStorage.setItem('mental_age_valid_until', result.expireTime.toString());
+  localStorage.setItem('mental_age_user_age', userAge.toString());
+  localStorage.removeItem('mental_age_answers');
+
+  errorDiv.textContent = '✅ 验证成功！';
+  errorDiv.style.color = '#4CAF50';
+
+  setTimeout(enterTest, 800);
+}
+
+document.getElementById('codeInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') verifyCode();
+});
+
+document.getElementById('ageInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    document.getElementById('codeInput').focus();
+  }
+});
+
+function enterTest() {
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('testContent').classList.remove('hidden');
+  initTest();
+}
+
+// ========== 30 题核心逻辑 ==========
+let answers = new Array(30).fill(null);
+let userActualAge = 25; // 默认值，会被用户输入覆盖
+
+const questions = [
+  { text: "面对突如其来的挫折，你的第一反应通常是？", dimension: "情绪维度", options: [{ val: 1, text: "情绪崩溃，需要较长时间才能平复" }, { val: 2, text: "会有些烦躁，但能较快调整心态" }, { val: 3, text: "冷静分析情况，立即寻找解决方案" }, { val: 4, text: "完全平静，认为这是生活的常态部分" }] },
+  { text: "周末空闲时，你最倾向于如何安排？", dimension: "社交维度", options: [{ val: 1, text: "和朋友聚会、逛街、参加热闹活动" }, { val: 2, text: "尝试新餐厅、看新上映电影等休闲活动" }, { val: 3, text: "在家看书、看电影、整理房间或学习" }, { val: 4, text: "处理工作事务或进行系统性自我提升" }] },
+  { text: "在做重要的人生决定时，你最主要的依据是？", dimension: "认知维度", options: [{ val: 1, text: "当下的直觉感受和内心冲动" }, { val: 2, text: "朋友、家人或他人的建议和看法" }, { val: 3, text: "利弊分析和过往的类似经验" }, { val: 4, text: "长远影响和多方位的综合考量" }] },
+  { text: "你对未来 3-5 年的生活是否有明确的规划？", dimension: "责任维度", options: [{ val: 1, text: "没有具体规划，随遇而安" }, { val: 2, text: "有大方向，但没有详细计划" }, { val: 3, text: "有较详细的职业和生活规划" }, { val: 4, text: "有非常清晰的目标和执行路径图" }] },
+  { text: "当亲密朋友向你倾诉烦恼时，你通常会如何回应？", dimension: "情绪维度", options: [{ val: 1, text: "陪 ta 一起吐槽，完全情绪共鸣" }, { val: 2, text: "耐心倾听，给予情感安慰和支持" }, { val: 3, text: "帮助分析问题，给出具体建议" }, { val: 4, text: "引导 ta 自己思考，找到内在解决方案" }] },
+  { text: "对于新出现的社交软件或网络流行语，你的态度是？", dimension: "社交维度", options: [{ val: 1, text: "第一时间尝试使用，紧跟潮流" }, { val: 2, text: "感兴趣时会了解一下，但不一定使用" }, { val: 3, text: "不太关注，继续使用熟悉的平台" }, { val: 4, text: "认为浪费时间，基本不会接触" }] },
+  { text: "你如何看待生活中'吃亏'的情况？", dimension: "认知维度", options: [{ val: 1, text: "绝对不能吃亏，必须据理力争" }, { val: 2, text: "看具体情况，小亏可以接受" }, { val: 3, text: "吃亏有时是福，但要有底线" }, { val: 4, text: "从吃亏中学习，注重长远收获" }] },
+  { text: "你的财务状况和理财习惯如何？", dimension: "责任维度", options: [{ val: 1, text: "月光族，基本没有储蓄习惯" }, { val: 2, text: "有少量储蓄，但没有系统计划" }, { val: 3, text: "有定期储蓄和基础理财规划" }, { val: 4, text: "有详细的资产配置和投资策略" }] },
+  { text: "遇到与自己观点完全相左的人，你的态度是？", dimension: "情绪维度", options: [{ val: 1, text: "激烈辩论，试图说服对方" }, { val: 2, text: "表达自己观点，但不强求对方认同" }, { val: 3, text: "尊重差异，在分歧中寻找共同点" }, { val: 4, text: "理解对方立场，从中学习新的视角" }] },
+  { text: "在陌生的社交场合认识新朋友时，你的主动性如何？", dimension: "社交维度", options: [{ val: 1, text: "非常主动，乐于结交各种新朋友" }, { val: 2, text: "如果有人介绍，会积极交流" }, { val: 3, text: "保持礼貌，但不会太主动开启话题" }, { val: 4, text: "更倾向于与熟悉的人交流" }] },
+  { text: "你对'承诺'这件事的态度是？", dimension: "认知维度", options: [{ val: 1, text: "承诺有时只是表达意愿，不必太较真" }, { val: 2, text: "会尽量做到，但特殊情况可以理解" }, { val: 3, text: "说到就要做到，这是基本诚信" }, { val: 4, text: "不轻易承诺，一旦承诺必定履行" }] },
+  { text: "你对家庭的责任感和付出程度是？", dimension: "责任维度", options: [{ val: 1, text: "个人开心最重要，家庭责任是负担" }, { val: 2, text: "会关心家人，但以个人需求为主" }, { val: 3, text: "主动承担家庭责任，照顾家人需求" }, { val: 4, text: "把家庭放在首位，愿意全力付出" }] },
+  { text: "面对他人的批评或负面评价，你的反应是？", dimension: "情绪维度", options: [{ val: 1, text: "非常受伤，会难过和怀疑自己很久" }, { val: 2, text: "当时会不舒服，但很快就能忘记" }, { val: 3, text: "理性分析批评内容，有则改之无则加勉" }, { val: 4, text: "感谢反馈，视其为成长和改进的机会" }] },
+  { text: "你更偏爱哪种类型的社交方式？", dimension: "社交维度", options: [{ val: 1, text: "大型聚会、派对等热闹场合" }, { val: 2, text: "三五好友的小型聚会" }, { val: 3, text: "一对一的深度交流" }, { val: 4, text: "独自一人或仅与家人相处" }] },
+  { text: "你认为人生的主要意义在于？", dimension: "认知维度", options: [{ val: 1, text: "享受当下，追求快乐和满足感" }, { val: 2, text: "实现个人目标和自我价值" }, { val: 3, text: "为他人和社会创造价值" }, { val: 4, text: "寻求内心平静和精神层面的成长" }] },
+  { text: "面对不喜欢但必须完成的工作任务，你的做法是？", dimension: "责任维度", options: [{ val: 1, text: "拖延到最后，草草完成应付" }, { val: 2, text: "按时完成，但质量只求达标" }, { val: 3, text: "认真完成，对结果负责" }, { val: 4, text: "尽力做到最好，并寻找优化方法" }] },
+  { text: "你的日常情绪波动频率是怎样的？", dimension: "情绪维度", options: [{ val: 1, text: "经常有较大起伏，情绪化明显" }, { val: 2, text: "偶尔有明显波动，但总体可控" }, { val: 3, text: "相对平稳，少有剧烈情绪波动" }, { val: 4, text: "非常稳定，能很好管理情绪" }] },
+  { text: "你如何看待'独处'这件事？", dimension: "社交维度", options: [{ val: 1, text: "难以忍受，需要他人陪伴" }, { val: 2, text: "偶尔需要，但大部分时间喜欢有人陪" }, { val: 3, text: "享受适度的独处时间" }, { val: 4, text: "非常享受独处，那是重要的充电时间" }] },
+  { text: "回顾过去犯的错误，你的态度是？", dimension: "认知维度", options: [{ val: 1, text: "不愿回想，选择遗忘和逃避" }, { val: 2, text: "会感到后悔，但不会深究原因" }, { val: 3, text: "反思错误，避免未来重蹈覆辙" }, { val: 4, text: "感谢错误带来的成长和学习" }] },
+  { text: "你对健康管理的重视程度如何？", dimension: "责任维度", options: [{ val: 1, text: "年轻就是资本，很少关注健康问题" }, { val: 2, text: "生病了才注意，平时比较随意" }, { val: 3, text: "有基本健康习惯，如规律作息饮食" }, { val: 4, text: "非常重视，有系统的健康管理方案" }] },
+  { text: "购物时，你最主要的考量因素是？", dimension: "情绪维度", options: [{ val: 1, text: "喜欢就买，不太考虑价格和实用性" }, { val: 2, text: "性价比和基本实用性" }, { val: 3, text: "品质和长期使用价值" }, { val: 4, text: "投资价值和可持续性" }] },
+  { text: "你选择朋友的主要标准是？", dimension: "社交维度", options: [{ val: 1, text: "玩得来，有趣幽默" }, { val: 2, text: "有共同话题和兴趣爱好" }, { val: 3, text: "价值观相似，能深度交流" }, { val: 4, text: "能互相促进，共同成长进步" }] },
+  { text: "你如何看待'冒险'与'稳定'之间的平衡？", dimension: "认知维度", options: [{ val: 1, text: "喜欢冒险，讨厌一成不变的稳定" }, { val: 2, text: "适度冒险，但要确保有安全底线" }, { val: 3, text: "以稳定为主，偶尔尝试小冒险" }, { val: 4, text: "在稳定基础上寻求理性突破" }] },
+  { text: "你对自己职业生涯的规划清晰度如何？", dimension: "责任维度", options: [{ val: 1, text: "走一步看一步，没有明确方向" }, { val: 2, text: "有大致的行业方向，但随缘发展" }, { val: 3, text: "有明确的 3-5 年职业发展路径" }, { val: 4, text: "有完整的生涯规划和备用方案" }] },
+  { text: "在人际关系中，你更容易被什么样的人吸引？", dimension: "情绪维度", options: [{ val: 1, text: "有趣幽默、外表出众、会玩的人" }, { val: 2, text: "温柔体贴、对自己好、包容的人" }, { val: 3, text: "有责任心、靠谱、情绪稳定的人" }, { val: 4, text: "有智慧、成熟、能引领成长的人" }] },
+  { text: "你对新科技和数字产品的接受速度？", dimension: "社交维度", options: [{ val: 1, text: "第一时间尝试所有新产品" }, { val: 2, text: "等大多数人用了再跟风尝试" }, { val: 3, text: "确定对自己有用才会尝试" }, { val: 4, text: "基本不关注，用老的就好" }] },
+  { text: "面对生活中的不确定性，你的态度是？", dimension: "认知维度", options: [{ val: 1, text: "非常焦虑，需要明确的确定性" }, { val: 2, text: "有些不安，但能勉强接受" }, { val: 3, text: "坦然接受，随机应变" }, { val: 4, text: "享受不确定性带来的各种可能性" }] },
+  { text: "你对工作和职业发展的态度是？", dimension: "责任维度", options: [{ val: 1, text: "工作只是谋生手段，不必太认真" }, { val: 2, text: "尽力做好本职工作，但不会过度投入" }, { val: 3, text: "认真负责，追求职业成长和进步" }, { val: 4, text: "将工作视为实现自我价值的重要途径" }] },
+  { text: "当遭遇失败时，你的第一反应是？", dimension: "情绪维度", options: [{ val: 1, text: "自我怀疑，陷入较长时间的低落情绪" }, { val: 2, text: "有些沮丧，但能较快恢复" }, { val: 3, text: "分析失败原因，寻找改进方法" }, { val: 4, text: "感谢失败带来的宝贵经验和成长" }] },
+  { text: "你认为理想的朋友数量应该是？", dimension: "社交维度", options: [{ val: 1, text: "越多越好，朋友多路好走" }, { val: 2, text: "有几个知心好友就足够" }, { val: 3, text: "朋友质量比数量更重要" }, { val: 4, text: "一两个真正的挚友足矣" }] }
+];
+
+function initTest() {
+  if (window.testInitialized) return;
+  window.testInitialized = true;
+
+  // 获取用户实际年龄
+  const savedAge = localStorage.getItem('mental_age_user_age');
+  if (savedAge) {
+    userActualAge = parseInt(savedAge);
+  }
+
+  const saved = localStorage.getItem('mental_age_answers');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length === 30) {
+        answers = parsed.map(a => a === null ? null : Number(a));
+      }
+    } catch (e) {}
+  }
+
+  function updateProgress() {
+    const answered = answers.filter(a => a !== null).length;
+    const percent = (answered / 30) * 100;
+    document.getElementById('progressFill').style.width = percent + '%';
+    document.getElementById('progressText').textContent = `${answered}/30 已完成`;
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById('questions');
+    container.innerHTML = '';
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question';
+      let optionsHtml = '';
+      q.options.forEach(opt => {
+        optionsHtml += `<div class="option" data-val="${opt.val}" data-q="${i}">${opt.text}</div>`;
+      });
+      qDiv.innerHTML = `<strong>${i + 1}. ${q.text}</strong><div class="options">${optionsHtml}</div>`;
+      const options = qDiv.querySelectorAll('.option');
+      options.forEach(opt => {
+        opt.addEventListener('click', function() {
+          const qIdx = this.dataset.q;
+          const val = parseInt(this.dataset.val);
+          document.querySelectorAll(`.option[data-q="${qIdx}"]`).forEach(o => o.classList.remove('selected'));
+          this.classList.add('selected');
+          answers[qIdx] = val;
+          localStorage.setItem('mental_age_answers', JSON.stringify(answers));
+          updateProgress();
+        });
+        if (answers[i] !== null && answers[i] == opt.dataset.val) {
+          opt.classList.add('selected');
+        }
+      });
+      container.appendChild(qDiv);
+    }
+    updateProgress();
+  }
+
+  function analyzeResults() {
+    const missingIndex = answers.findIndex(a => a === null);
+    if (missingIndex !== -1) {
+      alert(`请先完成第 ${missingIndex + 1} 题再查看结果`);
+      return;
+    }
+
+    const totalScore = answers.reduce((sum, val) => sum + val, 0);
+    const avgScore = totalScore / 30;
+
+    const dimensions = {
+      "情绪维度": { total: 0, count: 0, icon: "😌", name: "情绪维度" },
+      "社交维度": { total: 0, count: 0, icon: "👥", name: "社交维度" },
+      "认知维度": { total: 0, count: 0, icon: "🧠", name: "认知维度" },
+      "责任维度": { total: 0, count: 0, icon: "✅", name: "责任维度" }
+    };
+
+    questions.forEach((q, idx) => {
+      dimensions[q.dimension].total += answers[idx];
+      dimensions[q.dimension].count += 1;
+    });
+
+    let mentalAge = 18 + (avgScore - 1) * 10;
+    mentalAge = Math.round(Math.max(18, Math.min(55, mentalAge)));
+
+    // 计算与实际年龄的差值
+    const ageDiff = mentalAge - userActualAge;
+
+    let ageInfo = {};
+    if (mentalAge < 23) {
+      ageInfo = {
+        tag: "🧒 少年心境", eraTag: "新生代探索者", eraClass: "era-teen", emoji: "🧒",
+        desc: "你的内心住着一个永远好奇的少年。你对世界充满探索欲，情绪表达直接而真挚，对未来有无限憧憬。",
+        traits: ["好奇心强", "情绪直接", "热爱探索", "充满可能", "真诚坦率"],
+        strength: "你拥有年轻人最宝贵的财富——无限的可能性和对世界的好奇心。",
+        weakness: "可能在面对挫折时情绪波动较大，需要学习更好地管理情绪和压力。",
+        career: "适合创意类、探索类工作，如设计、新媒体、创业等需要创新思维的领域。",
+        relationship: "在感情中你真诚热烈，但需要学习更好地沟通和处理冲突。",
+        advice: "保持你的好奇心，同时学会在冲动前多思考一步。"
+      };
+    } else if (mentalAge < 28) {
+      ageInfo = {
+        tag: "✨ 青春年华", eraTag: "千禧一代", eraClass: "era-twenties", emoji: "✨",
+        desc: "你的心理年龄正处于充满活力的青春阶段。你愿意尝试新事物，在理想与现实间寻找平衡。",
+        traits: ["活力充沛", "适应力强", "追求平衡", "价值探索", "开放包容"],
+        strength: "你正处于人生的黄金时期，既有足够的精力去拼搏，又开始具备成熟的思考能力。",
+        weakness: "可能在选择过多时感到迷茫，需要更清晰地定义自己的人生目标。",
+        career: "适合需要创新和执行力并重的工作，如项目管理、市场营销、产品开发等。",
+        relationship: "你懂得在感情中付出，也开始学习如何建立健康的边界。",
+        advice: "这是建立人生基础的关键时期，投资自己的技能和人脉。"
+      };
+    } else if (mentalAge < 33) {
+      ageInfo = {
+        tag: "🌟 轻熟年华", eraTag: "稳健青年", eraClass: "era-thirties", emoji: "🌟",
+        desc: "你已步入成熟的初级阶段。情绪更加稳定，思考更加全面，开始承担更多责任。",
+        traits: ["情绪稳定", "思考全面", "责任担当", "方向清晰", "值得信赖"],
+        strength: "你已经具备了成年人应有的成熟度，能够妥善处理工作和生活中的各种挑战。",
+        weakness: "有时可能过于谨慎，错失一些需要冒险才能抓住的机会。",
+        career: "适合需要稳定性和专业性的工作，如管理岗位、专业服务、教育培训等。",
+        relationship: "你懂得经营长期关系，是伴侣可以依靠的港湾。",
+        advice: "在稳定的基础上，适当给自己一些挑战，避免陷入舒适区。"
+      };
+    } else if (mentalAge < 38) {
+      ageInfo = {
+        tag: "💼 而立之智", eraTag: "担当时期", eraClass: "era-thirties", emoji: "💼",
+        desc: "你的心理年龄显示出成熟的智慧和稳定性。你能够从容应对挑战，拥有丰富的生活经验。",
+        traits: ["智慧成熟", "从容应对", "经验丰富", "情绪卓越", "中流砥柱"],
+        strength: "你拥有丰富的人生阅历和成熟的处事方式，能够在复杂环境中保持定力。",
+        weakness: "可能对新事物的接受度有所降低，需要保持开放心态。",
+        career: "适合高级管理、咨询顾问、专业领域专家等需要丰富经验的职位。",
+        relationship: "你懂得包容和理解，能够经营稳定和谐的家庭关系。",
+        advice: "保持学习的习惯，将你的经验传授给年轻人。"
+      };
+    } else if (mentalAge < 45) {
+      ageInfo = {
+        tag: "🏆 不惑之境", eraTag: "智慧沉淀期", eraClass: "era-forties", emoji: "🏆",
+        desc: "你的心智已相当成熟和深刻。你拥有稳定的人生哲学，能够洞察事物本质。",
+        traits: ["人生哲学", "洞察本质", "情绪平和", "包容智慧", "游刃有余"],
+        strength: "你拥有超越常人的洞察力和智慧，能够看透事物本质，做出明智决策。",
+        weakness: "可能过于理性，有时需要给感性一些空间。",
+        career: "适合战略规划、高层管理、投资决策等需要深度思考的工作。",
+        relationship: "你懂得什么是真正的爱，能够给予伴侣深度的理解和支持。",
+        advice: "你的智慧是宝贵的财富，考虑通过写作、演讲等方式分享给更多人。"
+      };
+    } else {
+      ageInfo = {
+        tag: "🧓 智者心境", eraTag: "资深智者", eraClass: "era-fifties", emoji: "🧓",
+        desc: "你的心理年龄显示出超越岁月的深邃智慧。你能够从更高维度看待问题。",
+        traits: ["深邃智慧", "高维视角", "心态平和", "精神领袖", "人生导师"],
+        strength: "你拥有罕见的人生智慧和格局，能够从容面对人生的起伏。",
+        weakness: "可能与年轻一代存在代沟，需要保持对新事物的关注。",
+        career: "适合顾问、导师、投资人等需要智慧和资源的角色。",
+        relationship: "你懂得爱的真谛，能够给予家人最深层的安全感。",
+        advice: "考虑培养接班人，将你的智慧和经验传承下去。"
+      };
+    }
+
+    const dimensionResults = {};
+    for (const [dim, data] of Object.entries(dimensions)) {
+      const avg = data.total / data.count;
+      const age = Math.round(18 + (avg - 1) * 10);
+      const percentage = Math.round((avg - 1) / 3 * 100);
+      dimensionResults[dim] = { age, percentage, avg, icon: data.icon, name: data.name };
+    }
+
+    const dimEntries = Object.entries(dimensionResults);
+    const highestDim = dimEntries.reduce((a, b) => a[1].age > b[1].age ? a : b);
+    const lowestDim = dimEntries.reduce((a, b) => a[1].age < b[1].age ? a : b);
+
+    const dimDetails = {
+      "情绪维度": { high: "你的情绪管理能力非常出色。", mid: "你的情绪管理能力处于中等水平。", low: "你的情绪波动较为明显。" },
+      "社交维度": { high: "你在社交方面非常成熟。", mid: "你的社交能力处于发展中。", low: "你在社交方面还比较年轻。" },
+      "认知维度": { high: "你的思维深度和认知成熟度超越常人。", mid: "你的认知能力处于良好水平。", low: "你的认知方式还比较直接。" },
+      "责任维度": { high: "你的责任感和规划能力非常强。", mid: "你的责任意识处于发展中。", low: "你在责任担当方面还比较年轻。" }
+    };
+
+    const dimensionCards = Object.entries(dimensionResults).map(([dim, data]) => {
+      let levelDesc = "";
+      if (data.age >= mentalAge + 5) levelDesc = dimDetails[dim].high;
+      else if (data.age >= mentalAge - 5) levelDesc = dimDetails[dim].mid;
+      else levelDesc = dimDetails[dim].low;
+
+      return `
+      <div class="dimension-card">
+        <div class="dimension-header">
+          <div class="dimension-icon">${data.icon}</div>
+          <div class="dimension-info">
+            <div class="dimension-name">${dim}</div>
+            <div class="dimension-age">心理年龄：${data.age}岁 | 成熟度：${data.percentage}%</div>
+          </div>
+        </div>
+        <div class="dimension-bar">
+          <div class="dimension-fill" style="width: ${data.percentage}%"></div>
+        </div>
+        <div class="dimension-detail">
+          <span>维度得分：${data.avg.toFixed(1)}/4.0</span>
+          <span>${data.age > mentalAge ? '领先' : data.age < mentalAge ? '待发展' : '均衡'}</span>
+        </div>
+        <div class="dimension-desc">${levelDesc}</div>
+      </div>
+      `;
+    }).join('');
+
+    // 生成个性化的年龄对比文案
+    let ageDiffText = '';
+    if (ageDiff > 10) {
+      ageDiffText = `你的心理年龄比实际年龄大 ${ageDiff} 岁，说明你比同龄人更加成熟稳重，拥有丰富的阅历和智慧。`;
+    } else if (ageDiff > 5) {
+      ageDiffText = `你的心理年龄比实际年龄大 ${ageDiff} 岁，说明你比同龄人更加成熟，思考问题更加全面。`;
+    } else if (ageDiff > 0) {
+      ageDiffText = `你的心理年龄比实际年龄大 ${ageDiff} 岁，说明你略显成熟，处事更加稳重。`;
+    } else if (ageDiff === 0) {
+      ageDiffText = `你的心理年龄与实际年龄一致，心态平衡，内外和谐。`;
+    } else if (ageDiff > -5) {
+      ageDiffText = `你的心理年龄比实际年龄小 ${Math.abs(ageDiff)} 岁，说明你保持着年轻的心态和活力。`;
+    } else if (ageDiff > -10) {
+      ageDiffText = `你的心理年龄比实际年龄小 ${Math.abs(ageDiff)} 岁，说明你拥有难得的青春活力和好奇心。`;
+    } else {
+      ageDiffText = `你的心理年龄比实际年龄小 ${Math.abs(ageDiff)} 岁，说明你拥有一颗非常年轻的心，充满活力与探索欲。`;
+    }
+
+    const matchAnalysis = mentalAge < 25 ? {
+      best: `${userActualAge - 5}-${userActualAge + 5} 岁（同龄人）`, reason: "你们有相似的生活节奏和价值观。",
+      avoid: `${userActualAge + 10}岁以上（代沟较大）`, tip: "多与经历丰富的人交流，能快速成长。"
+    } : mentalAge < 35 ? {
+      best: `${userActualAge - 5}-${userActualAge + 10} 岁（成熟伙伴）`, reason: "你们都处于人生稳定期。",
+      avoid: `${userActualAge - 10}岁以下（阅历差异大）`, tip: "保持开放心态，年轻朋友能带来新视角。"
+    } : {
+      best: `${userActualAge - 10}-${userActualAge + 10} 岁（智慧同行）`, reason: "你们都有丰富的人生阅历。",
+      avoid: `${userActualAge - 15}岁以下（生活阶段不同）`, tip: "适当接触年轻人，保持心态活力。"
+    };
+
+    const report = `
+      <div class="report-header">
+        <div class="report-title">📊 心理年龄深度解析报告</div>
+        <div class="report-subtitle">基于 30 道题 · 四维心智模型 · 发展心理学</div>
+      </div>
+
+      <div class="result-badge">${ageInfo.emoji}</div>
+      <div class="result-title">${ageInfo.tag}</div>
+
+      <div class="age-comparison">
+        <div class="age-circle physical-age">
+          <div class="age-number">${userActualAge}</div>
+          <div class="age-label">实际年龄</div>
+        </div>
+        <div class="age-arrow">→</div>
+        <div class="age-circle mental-age">
+          <div class="age-number">${mentalAge}</div>
+          <div class="age-label">心理年龄</div>
+        </div>
+      </div>
+      <div class="age-diff">
+        ${ageDiffText}
+      </div>
+
+      <div style="text-align: center; margin: 28px 0 36px;">
+        <span class="era-badge ${ageInfo.eraClass}" style="font-size: 16px; padding: 14px 28px;">${ageInfo.tag}</span>
+        <br><span class="era-badge ${ageInfo.eraClass}" style="margin-top: 12px;">${ageInfo.eraTag}</span>
+      </div>
+
+      <div class="result-section">
+        <h3>📋 核心发现</h3>
+        <p>${ageInfo.desc}</p>
+        <p style="margin-top: 16px;"><strong>实际年龄：</strong>${userActualAge}岁</p>
+        <p><strong>综合心理年龄：</strong>${mentalAge}岁</p>
+        <p><strong>测试总分：</strong>${totalScore}/120 分（平均分：${avgScore.toFixed(2)}/4.0）</p>
+      </div>
+
+      <div class="result-section">
+        <h3>🎯 你的特质标签</h3>
+        <div class="trait-tags">
+          ${ageInfo.traits.map(t => `<span class="trait-tag">${t}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h3>🔬 四维心智深度剖析</h3>
+        <p style="margin-bottom: 20px;">心理年龄由四个核心维度构成，每个维度反映了不同的心智特征：</p>
+        ${dimensionCards}
+      </div>
+
+      <div class="highlight-box">
+        <h4>✨ 核心优势</h4>
+        <p>${ageInfo.strength}</p>
+        <p style="margin-top: 12px;"><strong>最突出维度：</strong>${highestDim[0]}（${highestDim[1].age}岁）</p>
+      </div>
+
+      <div class="highlight-box">
+        <h4>🌱 成长空间</h4>
+        <p>${ageInfo.weakness}</p>
+        <p style="margin-top: 12px;"><strong>待发展维度：</strong>${lowestDim[0]}（${lowestDim[1].age}岁）</p>
+      </div>
+
+      <div class="result-section">
+        <h3>💼 职业发展建议</h3>
+        <p>${ageInfo.career}</p>
+        <ul>
+          <li>发挥你的核心优势，在擅长领域深耕</li>
+          <li>找到与心理年龄匹配的工作环境</li>
+          <li>持续学习，保持竞争力</li>
+        </ul>
+      </div>
+
+      <div class="result-section">
+        <h3>💕 情感关系分析</h3>
+        <p>${ageInfo.relationship}</p>
+        <div class="match-grid">
+          <div class="match-card">
+            <div class="match-icon">✅</div>
+            <div class="match-title">最适合交往</div>
+            <div class="match-desc">${matchAnalysis.best}</div>
+          </div>
+          <div class="match-card">
+            <div class="match-icon">⚠️</div>
+            <div class="match-title">需要注意</div>
+            <div class="match-desc">${matchAnalysis.avoid}</div>
+          </div>
+        </div>
+        <p style="margin-top: 16px;"><strong>关系建议：</strong>${matchAnalysis.tip}</p>
+      </div>
+
+      <div class="advice-box">
+        <h4>💡 专属成长建议</h4>
+        <p>${ageInfo.advice}</p>
+        <p style="margin-top: 16px;"><strong>行动步骤：</strong></p>
+        <ul>
+          <li>每周花时间反思自己的成长和进步</li>
+          <li>找到一位心理年龄比你大的导师</li>
+          <li>在待发展维度上设定小目标并坚持</li>
+          <li>保持好奇心，持续学习新事物</li>
+        </ul>
+      </div>
+
+      <div class="result-section">
+        <h3>📈 心理年龄变化趋势</h3>
+        <p>心理年龄不是固定不变的，它会随着你的经历、学习和心态变化而动态调整。</p>
+        <ul>
+          <li><strong>可能上升的情况：</strong>经历重大挫折、承担更多责任、深入学习思考</li>
+          <li><strong>可能下降的情况：</strong>进入新环境、接触年轻群体、释放压力</li>
+          <li><strong>建议：</strong>每 6-12 个月重新测试，追踪自己的成长轨迹</li>
+        </ul>
+      </div>
+
+      <div class="result-quote">
+        💭 心理年龄不是限制，而是理解自我的窗口。它反映了你走过的路、读过的书和遇见的人。<br>
+        真正的成熟，是在理解世界复杂性的同时，依然保持内心的单纯与热爱。
+      </div>
+
+      <div class="result-section" style="background:rgba(178,139,125,0.1);">
+        <h3>📝 给现在的你</h3>
+        <p>感谢你的信任和参与。这份报告是基于你当下的真实回答生成的，它不是对你的评判，而是帮助你更好地了解自己的一面镜子。</p>
+        <p style="margin-top: 16px;">年龄只是时间的刻度，心态才是生命的底色。接纳当下的自己，同时保持成长的可能。</p>
+        <p style="text-align:right; margin-top:16px; color:#9f7a6b; font-weight:500;">—— 来自内在智慧的轻语</p>
+      </div>
+
+      <button onclick="location.reload()" class="main-btn" style="margin-top:24px;">重新探索</button>
+
+      <div class="disclaimer">
+        ⚡ 本测试基于发展心理学四维模型分析，结果仅供参考。心理年龄会随经历和心态变化而动态调整。
+      </div>
+    `;
+
+    document.getElementById('result').innerHTML = report;
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('questions').style.display = 'none';
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+
+    setTimeout(() => {
+      const fills = document.querySelectorAll('.dimension-fill');
+      fills.forEach(fill => {
+        const currentWidth = fill.style.width;
+        fill.style.width = '0';
+        setTimeout(() => { fill.style.width = currentWidth; }, 100);
+      });
+    }, 300);
+  }
+
+  renderQuestions();
+  document.getElementById('submitBtn').addEventListener('click', analyzeResults);
+}
+</script>
+
+</body>
+</html>
